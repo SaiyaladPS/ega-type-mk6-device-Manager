@@ -140,7 +140,8 @@ namespace Cmk6
             side = new SmoothPanel { BackColor = Theme.Panel, Tag = "area" }.At(this, 0, 0, 166, 720);
             var logo = Theme.Label("\uE765", Theme.Accent).At(side, 14, 14, 34, 36);
             logo.Font = new Font(Theme.Icons.FontFamily, 18f);
-            Theme.Label("CMK6 Manager").At(side, 50, 14, 112, 36).Font = new Font(Theme.Ui, FontStyle.Bold);
+            Theme.Label("CMK6 Manager").At(side, 50, 11, 112, 22).Font = new Font(Theme.Ui, FontStyle.Bold);
+            Theme.Label(VersionName, Theme.Dim).At(side, 50, 33, 112, 20);
             status = Theme.Label("").At(side, 16, 548, 146, 44);
             usingLabel = Theme.Label("", Theme.Dim).At(side, 16, 594, 146, 44);
             title = Theme.Label("").At(this, 178, 5, 440, 30);
