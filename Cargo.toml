@@ -1,0 +1,6 @@
+﻿[workspace]
+resolver = "2"
+members = [
+    "crates/cmk6-agent",
+    "crates/cmk6-cli",
+]

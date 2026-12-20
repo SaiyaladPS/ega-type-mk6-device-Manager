@@ -1,0 +1,8 @@
+/dist/
+/out/
+/build/
+/target/
+bin/
+obj/
+# มี .git ของตัวเองที่ยังไม่มี commit ถ้าไม่ข้าม "git add ." จะหยุดด้วย error
+/agent/

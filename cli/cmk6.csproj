@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- เครื่องมือสั่งไฟสำหรับ macOS/Linux ใช้โค้ดโปรโตคอลชุดเดียวกับโปรแกรม Windows -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>cmk6</AssemblyName>
+    <RootNamespace>Cmk6</RootNamespace>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+    <!-- CA1416: ไฟล์ที่ใช้ร่วมกันมีส่วนของ Windows ซึ่งเครื่องมือนี้ไม่เรียกใช้ -->
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../manager/src/Keys.cs;../manager/src/Lights.cs;../manager/src/Live.cs;../manager/src/Audio.cs;../manager/src/FakeBoard.cs" LinkBase="shared" />
+    <PackageReference Include="HidSharp" Version="2.6.4" />
+  </ItemGroup>
+</Project>

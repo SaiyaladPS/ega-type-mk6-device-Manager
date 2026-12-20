@@ -1,0 +1,2 @@
+# EGA TYPE CMK6: ให้ผู้ใช้ที่ล็อกอินอยู่สั่งไฟได้โดยไม่ต้องใช้ sudo
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="5566", ATTRS{idProduct}=="0008", TAG+="uaccess"
