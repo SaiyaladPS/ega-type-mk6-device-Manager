@@ -110,6 +110,7 @@ namespace Cmk6
         public bool RotateOn { get; set; }                           // สลับรูปแบบไฟเองตามเวลา
         public int RotateMinutes { get; set; }
         public bool RotateRandom { get; set; }
+        public bool CheckUpdates { get; set; }                       // เช็กเวอร์ชันใหม่เองตอนเปิดโปรแกรม
         public List<int> RotateModes { get; set; }
         public string BgColor { get; set; }                          // สีพื้นหลังโปรแกรม
         public bool BgImage { get; set; }                            // ใช้รูป background.png ข้างไฟล์ตั้งค่า
@@ -122,6 +123,7 @@ namespace Cmk6
         {
             Enabled = true; OnlyWhenConnected = true; AutoSwitch = true;
             Profiles = new List<Profile>(); Macros = new List<Macro>();
+            CheckUpdates = true;
             BgColor = Theme.DefaultBg; BgFade = 60; PanelOpacity = 75;
             RotateMinutes = 5; RotateModes = LightRotation.DefaultModes();
             LiveEffects = new List<LiveEffect>(); Light = new LightState(); KeyColors = new Dictionary<string, string>();

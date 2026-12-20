@@ -13,10 +13,10 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <DebugType>none</DebugType>
     <!-- CA1416: ไฟล์ที่ใช้ร่วมกันมีส่วนของ Windows ซึ่งเครื่องมือนี้ไม่เรียกใช้ -->
-    <NoWarn>$(NoWarn);CA1416</NoWarn>
+    <NoWarn>$(NoWarn);CA1416;SYSLIB0014</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../manager/src/Keys.cs;../manager/src/Lights.cs;../manager/src/Live.cs;../manager/src/Audio.cs;../manager/src/FakeBoard.cs" LinkBase="shared" />
+    <Compile Include="../manager/src/Keys.cs;../manager/src/Lights.cs;../manager/src/Live.cs;../manager/src/Audio.cs;../manager/src/FakeBoard.cs;../manager/src/Update.cs" LinkBase="shared" />
     <PackageReference Include="HidSharp" Version="2.6.4" />
   </ItemGroup>
 </Project>

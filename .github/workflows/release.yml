@@ -1,23 +1,58 @@
-# สร้างตัวติดตั้งทุกระบบ
-#   push แท็ก v1.2.3        -> สร้างและลงหน้า Releases
-#   push main / กด Run เอง  -> สร้างและทดสอบอย่างเดียว โหลดไฟล์ได้จากหน้า Actions
+# สร้างตัวติดตั้งทุกระบบ ทดสอบ แล้วลงหน้า Releases
+#   push main (ยกเว้นแก้แต่ไฟล์ .md) หรือกด Run workflow -> ออกเวอร์ชันถัดไปให้เอง เช่น v1.0.3 -> v1.0.4
+#   push แท็ก v1.2.0                                    -> ออกเวอร์ชันตามแท็ก (ใช้ตอนอยากขยับเลขใหญ่)
+#   pull request                                         -> สร้างและทดสอบอย่างเดียว
 name: release
 
 on:
   push:
     branches: [main]
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
+    paths-ignore: ['**.md']
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-env:
-  VERSION: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0' }}
+# ทีละรอบ ไม่ให้สองรอบได้เลขเวอร์ชันเดียวกัน
+concurrency:
+  group: release-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
 
 jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pick.outputs.version }}
+      publish: ${{ steps.pick.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: pick
+        name: Pick version
+        run: |
+          publish=true
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version=$GITHUB_REF_NAME
+          elif [ "$GITHUB_REF" = refs/heads/main ]; then
+            pattern='^v[0-9]+\.[0-9]+\.[0-9]+$'
+            version=$(git tag --points-at HEAD --sort=-v:refname | grep -E "$pattern" | head -1 || true)
+            if [ -z "$version" ]; then
+              last=$(git tag --sort=-v:refname | grep -E "$pattern" | head -1 || true)
+              if [ -z "$last" ]; then version=v1.0.0; else version=${last%.*}.$((${last##*.} + 1)); fi
+            fi
+          else
+            version=v0.0.0 publish=false
+          fi
+          echo "$version publish=$publish"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+
   windows:
+    needs: version
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +87,9 @@ jobs:
           if-no-files-found: error
 
   cli:
+    needs: version
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     strategy:
       fail-fast: false
       matrix:
@@ -83,8 +121,10 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [windows, cli]
+    if: needs.version.outputs.publish == 'true'
+    needs: [version, windows, cli]
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -99,4 +139,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd out && sha256sum * > SHA256SUMS.txt)
-          gh release create "$VERSION" out/* --verify-tag --title "CMK6 Manager $VERSION" --notes-file packaging/release-notes.md --generate-notes
+          gh release create "$VERSION" out/* --target "$GITHUB_SHA" --title "CMK6 Manager $VERSION" --notes-file packaging/release-notes.md --generate-notes

@@ -22,6 +22,7 @@ namespace Cmk6
   cmk6 effects                     รายชื่อไฟสดที่เล่นจากคอม
   cmk6 play 2 speed=5 brightness=100
                                    เล่นไฟสด กด Ctrl+C เพื่อหยุดและกลับเป็นไฟที่บันทึกไว้
+  cmk6 version                     ดูเวอร์ชันและเช็กว่ามีเวอร์ชันใหม่ไหม
   cmk6 selftest                    ทดสอบโปรแกรมกับคีย์บอร์ดจำลอง";
 
         // ไฟตามเพลงและไฟตามการกดปุ่มต้องใช้ส่วนที่มีเฉพาะโปรแกรม Windows
@@ -54,9 +55,20 @@ namespace Cmk6
                 case "set": return Set(Pairs(rest), open);
                 case "keys": return SetKeys(Pairs(rest), open);
                 case "play": return Play(rest, open);
+                case "version": case "--version": return ShowVersion();
                 case "selftest": return SelfTest();
                 default: throw new UsageException("ไม่รู้จักคำสั่ง " + args[0]);
             }
+        }
+
+        static int ShowVersion()
+        {
+            Console.WriteLine("cmk6 " + Updates.Current);
+            Version latest;
+            try { latest = Updates.Latest(); }
+            catch (System.Net.WebException e) { Console.Error.WriteLine("ตรวจหาเวอร์ชันใหม่ไม่ได้: " + e.Message); return 1; }
+            Console.WriteLine(latest != null && latest > Updates.Current ? "มีเวอร์ชันใหม่ " + latest + " โหลดได้ที่ " + Updates.Page + "/latest" : "เป็นเวอร์ชันล่าสุดแล้ว");
+            return 0;
         }
 
         static void Show(LightState s)

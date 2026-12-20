@@ -193,7 +193,7 @@ namespace Cmk6
                 tray.ShowBalloonTip(1500, "CMK6 Manager", "ยังทำงานอยู่ที่ไอคอนมุมขวาล่าง", ToolTipIcon.Info);
                 return;
             }
-            timer.Stop(); liveTimer.Stop(); hook.KeySeen = null;
+            timer.Stop(); liveTimer.Stop(); updateTimer.Stop(); hook.KeySeen = null;
             live.Stop(); paint.Stop();
             SystemEvents.SessionSwitch -= OnSession;
             SystemEvents.PowerModeChanged -= OnPower;
@@ -784,10 +784,10 @@ namespace Cmk6
         void BuildSettings()
         {
             var p = Page("ตั้งค่า");
-            var general = Theme.Area().At(p, 0, 0, 890, 92);
-            startup = Theme.Check("เปิดโปรแกรมพร้อม Windows (ย่อไว้ที่มุมขวาล่าง)", true).At(general, 16, 10, 600, 34);
+            var general = Theme.Area().At(p, 0, 0, 440, 92);
+            startup = Theme.Check("เปิดโปรแกรมพร้อม Windows (ย่อไว้ที่มุมขวาล่าง)", true).At(general, 16, 10, 416, 34);
             startup.CheckedChanged += (s, e) => { if (!loading) SetStartup(startup.Checked); };
-            onlyConn = Theme.Check("รีแมปเฉพาะตอนที่ CMK6 เชื่อมต่ออยู่ (แนะนำ)", true).At(general, 16, 48, 600, 34);
+            onlyConn = Theme.Check("รีแมปเฉพาะตอนที่ CMK6 เชื่อมต่ออยู่ (แนะนำ)", true).At(general, 16, 48, 416, 34);
             onlyConn.CheckedChanged += (s, e) => { if (!loading) { engine.Mutate(() => cfg.OnlyWhenConnected = onlyConn.Checked); Save(); Poll(); } };
             var data = Theme.Area().At(p, 0, 304, 890, 98);
             Theme.Label("สำรองข้อมูล", Theme.Accent).At(data, 16, 10, 400, 28);
@@ -801,13 +801,14 @@ namespace Cmk6
                 "•  การตั้งค่าปุ่มอยู่ในเครื่องนี้ ต้องเปิดโปรแกรมไว้จึงจะทำงาน (ส่วนค่าไฟ RGB เขียนลงตัวคีย์บอร์ด)\n\n" +
                 "•  ใช้ไม่ได้ในหน้าต่างที่เปิดแบบผู้ดูแลระบบ (Run as administrator) เว้นแต่เปิดโปรแกรมนี้แบบผู้ดูแลระบบด้วย\n\n" +
                 "•  เกมออนไลน์บางเกมห้ามใช้มาโคร ตรวจกติกาของเกมก่อนใช้", Theme.Dim).At(notes, 16, 42, 866, 176);
+            BuildUpdate(p);
             BuildBackground(p);
         }
 
         void RefreshSettings()
         {
             loading = true;
-            onlyConn.Checked = cfg.OnlyWhenConnected;
+            onlyConn.Checked = cfg.OnlyWhenConnected; updateAuto.Checked = cfg.CheckUpdates;
             RefreshBackground();
             using (var k = Registry.CurrentUser.OpenSubKey(RunKey)) startup.Checked = k != null && k.GetValue(RunName) != null;
             loading = false;

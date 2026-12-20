@@ -25,6 +25,7 @@ namespace Cmk6
             if (args.Length == 2 && args[0] == "--shot") return Shots(args[1]);
 
             bool first;
+            string setup;
             using (var mutex = new Mutex(true, @"Local\CMK6Manager", out first))
             using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\CMK6Manager.Show"))
             {
@@ -36,16 +37,19 @@ namespace Cmk6
                 using (var form = new MainForm(engine, hook, Config.DefaultPath))
                 {
                     var handle = form.Handle;
-                    form.ShowTray();
+                    form.ShowTray(); form.StartUpdates();
                     if (warning != null) MessageBox.Show(warning, "CMK6 Manager", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     var reg = ThreadPool.RegisterWaitForSingleObject(show, (s, t) => form.ShowMeFromAnyThread(), null, -1, false);
                     if (!args.Contains("--tray")) form.Show();
                     form.FormClosed += (s, e) => Application.ExitThread();
                     Application.Run();
                     reg.Unregister(null);
+                    setup = form.SetupToRun;
                 }
                 GC.KeepAlive(mutex);
             }
+            // ต้องปล่อย mutex ก่อน ตัวติดตั้งจะได้ไม่เห็นว่าโปรแกรมยังเปิดอยู่
+            if (setup != null) using (System.Diagnostics.Process.Start(setup, "/SILENT /NORESTART /relaunch=1")) { }
             return 0;
         }
 

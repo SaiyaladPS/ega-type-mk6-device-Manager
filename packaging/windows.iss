@@ -35,7 +35,22 @@ Name: "{autodesktop}\CMK6 Manager"; Filename: "{app}\CMK6-Manager.exe"; Tasks: d
 [Registry]
 ; ค่าเดียวกับสวิตช์ "เปิดโปรแกรมพร้อม Windows" ในโปรแกรม
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "CMK6Manager"; ValueData: """{app}\CMK6-Manager.exe"" --tray"; Tasks: startup
+; เคยเปิดไว้แล้ว: ให้ชี้มาที่ตัวที่เพิ่งติดตั้ง ไม่ใช่ไฟล์เก่า
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "CMK6Manager"; ValueData: """{app}\CMK6-Manager.exe"" --tray"; Check: StartupOn
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "CMK6Manager"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
 Filename: "{app}\CMK6-Manager.exe"; Description: "เปิด CMK6 Manager"; Flags: nowait postinstall skipifsilent
+; อัปเดตจากในโปรแกรม: เปิดกลับให้เอง
+Filename: "{app}\CMK6-Manager.exe"; Flags: nowait; Check: Relaunch
+
+[Code]
+function StartupOn: Boolean;
+begin
+  Result := RegValueExists(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'CMK6Manager');
+end;
+
+function Relaunch: Boolean;
+begin
+  Result := ExpandConstant('{param:relaunch|0}') = '1';
+end;

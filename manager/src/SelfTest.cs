@@ -43,7 +43,7 @@ namespace Cmk6
         public static int Run(string output, bool hook = true)
         {
             log = new StringBuilder();
-            try { Logic(); Lights(); Live(); Music(); Files(); if (hook) RealHook(); }
+            try { Logic(); Lights(); Live(); Music(); Files(); Update(); if (hook) RealHook(); }
             catch (Exception ex) { failed++; log.AppendLine("FAIL  exception " + ex); }
             log.AppendLine(failed == 0 ? "ALL PASSED" : failed + " FAILED");
             File.WriteAllText(output, log.ToString(), Encoding.UTF8);
@@ -296,6 +296,16 @@ namespace Cmk6
             Check("bass wave reaches edges", lum(draw("boom"), "Esc") > 100, true);
             snd = new AudioFrame();
             Check("bars go dark when quiet", draw("bars").All(x => x == 0), true);
+        }
+
+        static void Update()
+        {
+            Check("release tag parsed", Updates.ParseTag(Updates.Page + "/tag/v1.2.10"), new Version(1, 2, 10));
+            Check("no release or odd tag ignored", Updates.ParseTag(Updates.Page) == null && Updates.ParseTag(null) == null && Updates.ParseTag(Updates.Page + "/tag/v1.2-beta") == null, true);
+            Check("1.0.10 is newer than 1.0.9", new Version("1.0.10") > new Version("1.0.9"), true);
+            string h = new string('a', 64), name = Updates.SetupName(new Version(1, 2, 3));
+            Check("checksum found by exact name", Updates.FindHash(new string('b', 64) + "  x-" + name + "\n" + h + "  " + name + "\n", name), h);
+            Check("missing checksum refused", Updates.FindHash("<html>", name), null);
         }
 
         static void Files()

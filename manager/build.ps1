@@ -1,7 +1,8 @@
 # Builds dist\CMK6-Manager.exe with the C# compiler that ships with Windows, then runs the self-test.
 # Usage: powershell -ExecutionPolicy Bypass -File manager\build.ps1 [-Version 1.2.3] [-NoHook]
+#   Version 0.0.0 means a local build: it does not check for updates by itself.
 #   -NoHook skips the test that presses real keys, for build servers.
-param([ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '1.0.0', [switch]$NoHook)
+param([ValidatePattern('^\d+\.\d+\.\d+$')][string]$Version = '0.0.0', [switch]$NoHook)
 $ErrorActionPreference = 'Stop'
 $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 if (-not (Test-Path $csc)) { $csc = Join-Path $env:WINDIR 'Microsoft.NET\Framework\v4.0.30319\csc.exe' }
